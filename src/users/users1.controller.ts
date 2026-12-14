@@ -1,13 +1,18 @@
 import { Body, Controller, Get, Post, Param, Patch, Delete, Query } from "@nestjs/common";
 import { User1DTO } from "./user.dto.js";
+import { User1Sevices } from "./user1.services.js";
 
 @Controller('user1')
 export class User1Controller{
+     constructor(
+        private readonly userservice:User1Sevices
+     ){}
    
 @Post('register')
-createUser1(@Body() body:User1DTO):string{
+createUser1(@Body() body:User1DTO){
     console.log('Currently we are inside the post route using DTO')
-   return `my name is ${body.name} and my age ${body.age} and contact detail is ${body.email}`
+  // return `my name is ${body.name} and my age ${body.age} and contact detail is ${body.email}`
+  return this.userservice.createUser(body)
 }
 @Post(':id')
 signUp(@Param('id') id:string ){
@@ -28,18 +33,15 @@ console.log('Currently we are inside the get route using DTO')
 @Get(':id')
 searchOneUser(@Param('id') id:string){
     console.log('Currently we are inside the get route using Id')
-    return{
-        message:'user id found',
-        id
-    }
+    // in the service part we can write the business logic as per requirement and from controller we can call that
+    return this.userservice.getUser(id)
+
+    
 }
 @Patch('update')
 updateUser(@Body() body:User1DTO){
     console.log('Currently we are inside the patch route using DTO')
-    return{
-        message:'user data is update with given data',
-        body
-    }
+    return this.userservice.updateUser(body)
 }
  @Patch(':id')
  updateUserWithId(@Param('id') id:string){
@@ -52,10 +54,7 @@ updateUser(@Body() body:User1DTO){
  @Delete('delete')
     deleteUser(@Body() body:User1DTO){
         console.log('Currently we are inside the delete route using DTO')
-       return{
-        message:'user is delete by database with the given data',
-        body
-       }
+       return this.userservice.deleteUser(body)
     }
  @Delete(':id')
  deleteUserWithId(@Param('id') id:string){
