@@ -3,6 +3,8 @@ import { User1DTO } from "./user.dto.js";
 import { User1Sevices } from "./user1.services.js";
 import { UseGuards } from "@nestjs/common";
 import { AuthGuard } from "./auth.guard.js";
+import { Roles } from "./roles.decorators.js";
+
 
 @Controller('user1')
 export class User1Controller{
@@ -32,6 +34,8 @@ console.log('Currently we are inside the get route using DTO')
         name
     }
 }
+
+@Roles('user','admin')
 @UseGuards(AuthGuard)
 @Get()
 searchAllUser(){
@@ -40,6 +44,8 @@ searchAllUser(){
     return this.userservice.getUser()  
 }
 
+@UseGuards(AuthGuard)
+@Roles('admin')
 @Patch(':email')
 updateUser(@Param('email') email:string,
     @Body() body:User1DTO){
@@ -54,6 +60,8 @@ updateUser(@Param('email') email:string,
 //         id
 //     }
 //  }
+@UseGuards(AuthGuard)
+@Roles('admin')
  @Delete(':email')
     deleteUser(@Param('email') email:string){
         console.log('Currently we are inside the delete route using DTO')
