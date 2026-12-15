@@ -1,6 +1,8 @@
 import { Body, Controller, Get, Post, Param, Patch, Delete, Query } from "@nestjs/common";
 import { User1DTO } from "./user.dto.js";
 import { User1Sevices } from "./user1.services.js";
+import { UseGuards } from "@nestjs/common";
+import { AuthGuard } from "./auth.guard.js";
 
 @Controller('user1')
 export class User1Controller{
@@ -30,38 +32,39 @@ console.log('Currently we are inside the get route using DTO')
         name
     }
 }
-@Get(':id')
-searchOneUser(@Param('id') id:string){
+@UseGuards(AuthGuard)
+@Get()
+searchAllUser(){
     console.log('Currently we are inside the get route using Id')
     // in the service part we can write the business logic as per requirement and from controller we can call that
-    return this.userservice.getUser(id)
+    return this.userservice.getUser()  
+}
 
-    
-}
-@Patch('update')
-updateUser(@Body() body:User1DTO){
+@Patch(':email')
+updateUser(@Param('email') email:string,
+    @Body() body:User1DTO){
     console.log('Currently we are inside the patch route using DTO')
-    return this.userservice.updateUser(body)
+    return this.userservice.updateUser(email,body)
 }
- @Patch(':id')
- updateUserWithId(@Param('id') id:string){
-    console.log('Currently we are inside the patch route using id')
-    return {
-        message:'user data is update with given Id',
-        id
-    }
- }
- @Delete('delete')
-    deleteUser(@Body() body:User1DTO){
+//  @Patch(':id')
+//  updateUserWithId(@Param('id') id:string){
+//     console.log('Currently we are inside the patch route using id')
+//     return {
+//         message:'user data is update with given Id',
+//         id
+//     }
+//  }
+ @Delete(':email')
+    deleteUser(@Param('email') email:string){
         console.log('Currently we are inside the delete route using DTO')
-       return this.userservice.deleteUser(body)
+       return this.userservice.deleteUser(email)
     }
- @Delete(':id')
- deleteUserWithId(@Param('id') id:string){
-    console.log('Currently we are inside the delete route using id')
-    return {
-        message:'user is delete from the database with given Id',
-        id
-    }
- }
+//  @Delete(':id')
+//  deleteUserWithId(@Param('id') id:string){
+//     console.log('Currently we are inside the delete route using id')
+//     return {
+//         message:'user is delete from the database with given Id',
+//         id
+//     }
+//  }
 }

@@ -1,13 +1,16 @@
-import { IsString,IsEmail,Min,IsInt } from "class-validator";
+import { IsString,IsEmail,Min,IsInt, IsOptional } from "class-validator";
 
 export class User1DTO {
+    @IsOptional()
     @IsString()
-    name: string;
+    name?: string;
 
+    @IsOptional()
     @IsInt()
     @Min(18)
-    age: number;
+    age?: number;
     
+    @IsOptional()
     @IsEmail()
-    email: string
+    email?: string
 }
