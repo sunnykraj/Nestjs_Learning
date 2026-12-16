@@ -4,6 +4,9 @@ import { User1Sevices } from "./user1.services.js";
 import { UseGuards } from "@nestjs/common";
 import { AuthGuard } from "./auth.guard.js";
 import { Roles } from "./roles.decorators.js";
+import { UseInterceptors } from "@nestjs/common";
+import { TransformInterceptor } from "./transform.interceptor.js";
+import { LoggingInterceptor } from "./logging.interceptor.js";
 
 
 @Controller('user1')
@@ -12,6 +15,7 @@ export class User1Controller{
         private readonly userservice:User1Sevices
      ){}
    
+
 @Post('register')
 createUser1(@Body() body:User1DTO){
     console.log('Currently we are inside the post route using DTO')
@@ -37,6 +41,8 @@ console.log('Currently we are inside the get route using DTO')
 
 @Roles('user','admin')
 @UseGuards(AuthGuard)
+@UseInterceptors(TransformInterceptor)
+@UseInterceptors(LoggingInterceptor)
 @Get()
 searchAllUser(){
     console.log('Currently we are inside the get route using Id')
