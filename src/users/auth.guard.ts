@@ -21,7 +21,7 @@ export class AuthGuard implements CanActivate{
        )
        if(!requiredRoles || requiredRoles.length===0){return true}
         const request = context.switchToHttp().getRequest()
-        const userRole = request.headers['x-role']
+        const userRole = request.user?.role;
         console.log(userRole)
         console.log(requiredRoles)
         return requiredRoles.includes(userRole)

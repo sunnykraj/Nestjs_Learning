@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, Get, Param, ParseBoolPipe, ParseIntPipe, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseBoolPipe, ParseIntPipe, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { positiveNumberPipe } from './postiveNumber.transform.js';
+import { JwtAuthGuard } from '../auth/jwt.auth.guard.js';
 
 @Controller('users') // users will works as prefix 
 export class UsersController {
-           
+       @UseGuards(JwtAuthGuard)    
     @Get('getUsers') // /users/getUser is going to be the route for this 
     getUsers(){
         return{

@@ -7,6 +7,7 @@ import { Roles } from "./roles.decorators.js";
 import { UseInterceptors } from "@nestjs/common";
 import { TransformInterceptor } from "./transform.interceptor.js";
 import { LoggingInterceptor } from "./logging.interceptor.js";
+import { JwtAuthGuard } from "../auth/jwt.auth.guard.js";
 
 
 @Controller('user1')
@@ -14,7 +15,11 @@ export class User1Controller{
      constructor(
         private readonly userservice:User1Sevices
      ){}
-   
+    @UseGuards(JwtAuthGuard) 
+   @Get('profile')
+   getProfile(){
+    return 'protected API access successfully'
+   }
 
 @Post('register')
 createUser1(@Body() body:User1DTO){
@@ -66,7 +71,7 @@ updateUser(@Param('email') email:string,
 //         id
 //     }
 //  }
-@UseGuards(AuthGuard)
+@UseGuards(JwtAuthGuard,AuthGuard)
 @Roles('admin')
  @Delete(':email')
     deleteUser(@Param('email') email:string){
