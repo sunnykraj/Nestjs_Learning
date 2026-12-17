@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseBoolPipe, ParseIntPipe, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { positiveNumberPipe } from './postiveNumber.transform.js';
 
 @Controller('users') // users will works as prefix 
 export class UsersController {
@@ -28,10 +29,36 @@ export class UsersController {
             message:'User is deleted successfully'
         }
      }
-     @Get(':id')   // for accessing  the parameter
-     findUser(@Param() param:any){
-         return param
-     }
+    //  @Get(':id')   // for accessing  the parameter we use the param
+    //  findUser(@Param('id',ParseIntPipe) id:number){
+    //      return id
+    //  }
+    //  @Get('status')   // for accessing  the parameter we use the param
+    //  findUser(@Query('active',ParseBoolPipe) active:boolean){
+    //      return active
+    //  }
+    //  @Get('details/:id')   // for accessing  the parameter we use the param
+    //  findUser(@Param('id',new ParseUUIDPipe({version:'4'})) id:string){
+    //      return {
+    //         message:'valid UUId',
+    //         id
+    //      }
+    //  }
+//     @Get('number/:id')
+//     getNumber(@Param('id',ParseIntPipe) id:number){
+//         console.log('the type of the id is ', typeof id)
+//        return {
+//     message: 'ParseIntPipe executed successfully',
+//     id
+//   }
+//     }
+  @Get('check/:id')
+  checkNumber(@Param('id',positiveNumberPipe) id:number){
+    return{
+        message:'valid',
+        id
+    }
+  }
 
 
      // this only of single parameter
