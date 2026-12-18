@@ -4,7 +4,7 @@ import { JwtAuthGuard } from '../auth/jwt.auth.guard.js';
 
 @Controller('users') // users will works as prefix 
 export class UsersController {
-       @UseGuards(JwtAuthGuard)    
+         
     @Get('getUsers') // /users/getUser is going to be the route for this 
     getUsers(){
         return{
@@ -100,7 +100,7 @@ export class UsersController {
             userId,postId
         }
     }
-     @Patch(':userId/post/:postId')
+     @Patch(':userId/posts/:postId')
      updatePost(@Param('userId') userId: string,
           @Param('postId') postId:string){
         return {

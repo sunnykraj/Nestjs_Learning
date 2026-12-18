@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Post, Param, Patch, Delete, Query } from "@nestjs/common";
-import { User1DTO } from "./user.dto.js";
+import { User1DTO } from "./user1.dto.js";
 import { User1Sevices } from "./user1.services.js";
 import { UseGuards } from "@nestjs/common";
 import { AuthGuard } from "./auth.guard.js";

@@ -1,5 +1,5 @@
 import { ConflictException, HttpException, HttpStatus, Injectable, NotFoundException } from "@nestjs/common";
-import { User1DTO } from "./user.dto.js";
+import { User1DTO } from "./user1.dto.js";
 
 
 @Injectable()

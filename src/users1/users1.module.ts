@@ -9,7 +9,6 @@ import { AuthModule } from '../auth/auth.module.js';
   imports:[AuthModule],
   controllers: [UsersController,User1Controller],
   providers:[User1Sevices]
-
   
 
 })

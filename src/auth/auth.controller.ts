@@ -7,7 +7,8 @@ export class AuthController {
 
     @Post('login')
     login(@Body('email') email:string,
-@Body('password') password:string){
+          @Body('password') password:string){
+            console.log('we just in login body')
     return this.authService.login(email,password)
 }
 
