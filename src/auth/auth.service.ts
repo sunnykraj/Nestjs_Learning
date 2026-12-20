@@ -2,20 +2,33 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
+import { PasswordService } from './password.service.js';
+import { OnModuleInit } from '@nestjs/common';
 
 @Injectable()
-export class AuthService {
+export class AuthService implements OnModuleInit {
+    async onModuleInit(){
+        await this.initializeDemoUser()
+    }
+    private demoUser:{
+        email:string,passwordHash:string
+    } | null = null;
     constructor(private readonly jwtService:JwtService,
-                 private readonly configService:ConfigService
+                 private readonly configService:ConfigService,
+                 private readonly passwordService:PasswordService
     ){}
     private refreshSession=new Map<string,string>();
       
     async login(email:string,password:string){
         console.log('login executed')
-        if(email!=="sunny@gmail.com" || password!=="12345"){
-            throw new UnauthorizedException("Invalid credentials")
+        // if(email!=="sunny@gmail.com" || password!=="12345"){
+        //     throw new UnauthorizedException("Invalid credentials")
+        // }
+        if(!this.demoUser || email !== this.demoUser.email){
+            throw new UnauthorizedException('Invalid credentials')
         }
-
+        const isValidPassword = await this.passwordService.verifyHash(this.demoUser.passwordHash,password)
+        if(!isValidPassword){throw new UnauthorizedException('Invalid credentials')}
         return this.generateToken(1,email,'admin');
         // console.log('before the payload')
         // const payload={
@@ -124,5 +137,10 @@ export class AuthService {
           return {
             message:'Logout Sucessfully'
           }
+    }
+    async initializeDemoUser(){
+        this.demoUser = {
+            email:'sunny@gmail.com', passwordHash: await this.passwordService.hashPassword('12345')
+        }
     }
 }
