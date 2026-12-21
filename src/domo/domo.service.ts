@@ -1,12 +1,30 @@
-import { Injectable } from '@nestjs/common';
+import { BadGatewayException, Injectable } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom, timeout } from 'rxjs';
+import { isAxiosError } from 'axios';
+import { EmployeeResponseSet } from './dto/employee-response.dto.js';
+import { map } from 'rxjs';
 
 @Injectable()
 export class DomoService {
     private accessToken: string | null = null;
     private tokenExpiresAt = 0;
+    private clearTokencaches():void{
+        this.accessToken = null,
+        this.tokenExpiresAt = 0
+    }
+    private TransformEmployee(
+        employees:{
+           id:number,name:string, department: string;
+        }[]
+    ): EmployeeResponseSet[]{
+        return employees.map((employee)=>({
+           employeeId:employee.id,
+           employeeName:employee.name,
+           departmentName:employee.department
+        }))
+    }
     constructor(
         private readonly httpService:HttpService,
         private readonly configService:ConfigService
@@ -52,5 +70,41 @@ export class DomoService {
   this.tokenExpiresAt = Date.now()+(response.data.expires_in - 60) * 1000
   return this.accessToken!;
 }
-
+ async getDataSet(){
+    for(let attemt=0;attemt<2;attemt++){
+         try{
+        const accessToken = await this.getAccessToken();
+        const response = await firstValueFrom(
+            this.httpService.get(
+                'http://localhost:3000/mock-oauth/dataset',
+                {
+                    headers:{
+                        Authorization:`Bearer ${accessToken}`,
+                        Accept:'application/json'
+                    },timeout:5000
+                }
+            )
+        )
+        return this.TransformEmployee(response.data)
+    }catch(error){
+        if(isAxiosError(error) && error.response?.status === 401){
+            this.clearTokencaches()
+        }
+        if(attemt===0){
+            console.log('token is expired requesting for the new token')
+            continue
+        }
+        console.error(
+      'Dataset API Error:',
+      error instanceof Error ? error.message : error,
+    );
+        throw new BadGatewayException('Failed to fetch Domo dataset')
+    }
+}
+ throw new BadGatewayException(
+    'Unable to authenticate with dataset API',
+  );
+    }
+    
+   
 }

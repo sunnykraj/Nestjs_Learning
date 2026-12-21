@@ -10,4 +10,8 @@ export class DomoController {
     getToken(){
         return this.domoService.getAccessToken()
     }
+    @Get('dataset')
+    getDataSet(){
+        return this.domoService.getDataSet()
+    }
 }
