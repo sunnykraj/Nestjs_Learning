@@ -4,7 +4,9 @@ import { ConfigService } from '@nestjs/config';
 import { firstValueFrom, timeout } from 'rxjs';
 import { isAxiosError } from 'axios';
 import { EmployeeResponseSet } from './dto/employee-response.dto.js';
-
+import type { Cache } from 'cache-manager';
+import { Inject } from '@nestjs/common';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { domoEmployeeDto } from './dto/domo-employee.dto.js';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
@@ -30,7 +32,11 @@ export class DomoService {
     }
     constructor(
         private readonly httpService:HttpService,
-        private readonly configService:ConfigService
+        private readonly configService:ConfigService,
+
+        @Inject(CACHE_MANAGER)
+        private readonly cacheManager: Cache,
+
     ){}
     //we don't have the domo access so we are going to return this response thinking that this is domo response
     // async getAccessToken(){
@@ -73,7 +79,7 @@ export class DomoService {
   this.tokenExpiresAt = Date.now()+(response.data.expires_in - 60) * 1000
   return this.accessToken!;
 }
- async getDataSet(limit:number ,offset:number){
+ private async fetchDataFromApi(limit:number ,offset:number){
     for(let attemt=0;attemt<2;attemt++){
          try{
         const accessToken = await this.getAccessToken();
@@ -148,4 +154,25 @@ if(isAxiosError(error)){
 throw new BadGatewayException('Unexpected error while fetching Domo data')
 
   }
+ async getDataSet(limit = 10, offset = 0) {
+
+  const cacheKey = `domo_dataset_${limit}_${offset}`;
+  const cachedData = await this.cacheManager.get(cacheKey);
+
+  if (cachedData !== undefined && cachedData !== null) {
+    console.log('Returning cached dataset');
+    return cachedData;
+  }
+  console.log('Fetching dataset from API');
+  const data = await this.fetchDataFromApi(
+    limit,
+    offset,
+  );
+  await this.cacheManager.set(
+    cacheKey,
+    data,
+    60000,
+  );
+  return data;
+}
 }
