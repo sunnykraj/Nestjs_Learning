@@ -6,7 +6,10 @@ import {
   UnauthorizedException,
   BadRequestException,
   Get,
+  Query,
+  BadGatewayException
 } from '@nestjs/common';
+
 
 @Controller('mock-oauth')
 export class MockOauthController {
@@ -53,24 +56,36 @@ export class MockOauthController {
     };
   }
   @Get('dataset')
-  getDataset(@Headers('authorization') authorization:string){
+  getDataset(@Headers('authorization') authorization:string,
+            @Query('limit') limit:number,
+            @Query('offset') offset:number){
+
     if(authorization!=='Bearer mock_access_token_123'){
         throw new UnauthorizedException('Invalid access Token')
     }
-    return[{
-      id: 1,
-      name: 'Sunny',
-      department: 'Engineering',
-    },
-    {
-      id: 2,
-      name: 'Rahul',
-      department: 'Finance',
-    },
-    {
-      id: 3,
-      name: 'Amit',
-      department: 'HR',
-    },]
+      const employees = [
+    { id: 1, name: 'Sunny', department: 'Engineering' },
+    { id: 2, name: 'Rahul', department: 'Finance' },
+    { id: 3, name: 'Amit', department: 'HR' },
+    { id: 4, name: 'Priya', department: 'Engineering' },
+    { id: 5, name: 'Neha', department: 'Finance' },
+  ];
+  const parsedLimit = Number(limit)
+  const parsedOffset = Number(offset)
+
+  if(!Number.isInteger(parsedLimit)  || parsedLimit<1  || parsedLimit > 100  ||!Number.isInteger(parsedOffset)  || parsedOffset < 0 ){
+    throw new BadGatewayException('Invalid pagination parameters')
   }
+ return {
+    data: employees.slice(
+      parsedOffset,
+      parsedOffset + parsedLimit,
+    ),
+    total: employees.length,
+    limit: parsedLimit,
+    offset: parsedOffset,
+  };
+  }
+
+  
 }

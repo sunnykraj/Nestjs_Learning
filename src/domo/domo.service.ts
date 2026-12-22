@@ -1,10 +1,13 @@
-import { BadGatewayException, Injectable } from '@nestjs/common';
+import { BadGatewayException, Injectable,HttpException,ForbiddenException,ServiceUnavailableException,HttpStatus } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom, timeout } from 'rxjs';
 import { isAxiosError } from 'axios';
 import { EmployeeResponseSet } from './dto/employee-response.dto.js';
-import { map } from 'rxjs';
+
+import { domoEmployeeDto } from './dto/domo-employee.dto.js';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 
 @Injectable()
 export class DomoService {
@@ -70,7 +73,7 @@ export class DomoService {
   this.tokenExpiresAt = Date.now()+(response.data.expires_in - 60) * 1000
   return this.accessToken!;
 }
- async getDataSet(){
+ async getDataSet(limit:number ,offset:number){
     for(let attemt=0;attemt<2;attemt++){
          try{
         const accessToken = await this.getAccessToken();
@@ -81,11 +84,20 @@ export class DomoService {
                     headers:{
                         Authorization:`Bearer ${accessToken}`,
                         Accept:'application/json'
-                    },timeout:5000
+                    },params:{
+                        limit,offset
+                    },
+                    timeout:5000
                 }
             )
         )
-        return this.TransformEmployee(response.data)
+        const validateEmployees = await this.validatesEmployee(response.data.data)
+        return {
+            data:this.TransformEmployee(validateEmployees),
+            total:response.data.total,
+            limit:response.data.limit,
+            offset:response.data.offset
+        }
     }catch(error){
         if(isAxiosError(error) && error.response?.status === 401){
             this.clearTokencaches()
@@ -94,11 +106,7 @@ export class DomoService {
             console.log('token is expired requesting for the new token')
             continue
         }
-        console.error(
-      'Dataset API Error:',
-      error instanceof Error ? error.message : error,
-    );
-        throw new BadGatewayException('Failed to fetch Domo dataset')
+       this.handleDomoError(error)
     }
 }
  throw new BadGatewayException(
@@ -107,4 +115,37 @@ export class DomoService {
     }
     
    
+    private async validatesEmployee(
+        data:unknown
+    ): Promise<domoEmployeeDto[]>{
+        if(!Array.isArray(data)){
+            throw new BadGatewayException('Invalid Domo response: expected an array')
+        }
+        const employees = plainToInstance(
+            domoEmployeeDto,data
+        )
+        for(const employee of employees){
+            const error =await validate(employee)
+            if(error.length>0){
+                console.log('')
+                throw new BadGatewayException('Invalid employee data received from domo')
+            }
+        }
+        return employees
+    }
+    private handleDomoError(error:unknown): never{
+    
+if(isAxiosError(error)){
+    const status= error.response?.status
+    switch(status){
+        case 403: throw new ForbiddenException('Domo dataset access denied')
+        case 429: throw new HttpException('Domo api limit exceeded',HttpStatus.SERVICE_UNAVAILABLE)
+        case 500:
+        case 503: throw new ServiceUnavailableException('Domo service is unavailable')
+        default: throw new BadGatewayException( 'Domo API request failed')
+    } 
+}
+throw new BadGatewayException('Unexpected error while fetching Domo data')
+
+  }
 }
