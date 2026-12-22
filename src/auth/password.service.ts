@@ -2,7 +2,7 @@
 
 import { Injectable } from "@nestjs/common";
 import * as argon2 from 'argon2';
-import { promises } from "dns";
+
 
 Injectable()
 export class PasswordService{

@@ -1,5 +1,9 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post,Get} from '@nestjs/common';
+import { JwtAuthGuard } from './jwt.auth.guard.js';
 import { AuthService } from './auth.service.js';
+import { UseGuards } from '@nestjs/common';
+import { AuthGuard } from '../users1/auth.guard.js';
+
 
 @Controller('auth')
 export class AuthController {
@@ -22,6 +26,11 @@ refresh(@Body('refresh_token') refresh_token:string)
 @HttpCode(HttpStatus.OK)
 logOut(@Body('refresh_token') refresh_token:string){
     return this.authService.logout(refresh_token)
+}
+@Get('profile')
+@UseGuards(AuthGuard)
+getProfile(){
+    return 'welcome to profile page'
 }
 
 }
